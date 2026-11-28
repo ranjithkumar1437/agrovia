@@ -1,5 +1,5 @@
 {
-  "appTitle": "MandiMitra AI",
+  "appTitle": "AGROVIA",
   "tagline": "हर किसान की आवाज़। हर सही दाम।",
   "guestBadge": "अतिथि मोड • लॉगिन की जरूरत नहीं",
   "offlineBanner": "आप ऑफ़लाइन हैं। आवाज़ समझना और हिसाब फोन पर भी चलता है।",
@@ -109,7 +109,15 @@
     "privacyTitle": "गोपनीयता और डेटा नियंत्रण",
     "privacyBody": "बिना लॉगिन के अतिथि मोड चलता है। आवाज़ का ऑडियो कभी लॉग या स्टोर नहीं किया जाता।",
     "deleteAllButton": "मेरा सारा डेटा मिटाएं",
-    "deletedSuccess": "इस डिवाइस पर सहेजा गया सभी इतिहास और सेटिंग्स मिटा दी गई हैं।"
+    "deletedSuccess": "इस डिवाइस पर सहेजा गया सभी इतिहास और सेटिंग्स मिटा दी गई हैं।",
+    "themeLabel": "थीम",
+    "themeLight": "लाइट",
+    "themeDark": "डार्क",
+    "textSizeLabel": "टेक्स्ट आकार",
+    "textSizeNormal": "सामान्य",
+    "textSizeLarge": "बड़ा",
+    "textSizeXLarge": "बहुत बड़ा",
+    "voiceSpeedLabel": "डिफ़ॉल्ट आवाज़ गति"
   },
   "units": {
     "kg": "किलो (kg)",
@@ -139,7 +147,7 @@
     "backToApp": "ऐप पर वापस जाएं",
     "welcomeTitle": "स्वागत है, किसान भाई",
     "welcomeSubtitle": "अपना हिसाब सहेजने के लिए लॉगिन करें, या बिना लॉगिन के अतिथि मोड में जारी रखें।",
-    "registerTitle": "नया MandiMitra खाता बनाएं",
+    "registerTitle": "नया AGROVIA खाता बनाएं",
     "registerSubtitle": "अपनी पसंदीदा भाषा और फसल गणना का इतिहास सहेजें।",
     "identifierLabel": "ईमेल या मोबाइल नंबर",
     "identifierPlaceholder": "उदा: 9876543210 या raju@example.com",
@@ -162,7 +170,7 @@
     "createAccountButton": "खाता बनाएं",
     "creatingAccount": "खाता बन रहा है...",
     "continueGuestButton": "अतिथि के रूप में जारी रखें",
-    "noAccountPrompt": "MandiMitra AI पर नए हैं?",
+    "noAccountPrompt": "AGROVIA पर नए हैं?",
     "goToRegister": "नया खाता बनाएं",
     "haveAccountPrompt": "पहले से खाता है?",
     "goToLogin": "यहां लॉगिन करें",
@@ -170,5 +178,7 @@
     "heroPoint1": "तेलुगु, हिन्दी और अंग्रेज़ी में आवाज़ से भाव जांच",
     "heroPoint2": "सटीक शुद्ध भुगतान और कटौती का पूरा हिसाब",
     "heroPoint3": "सत्यापित मंडी भाव और सरकारी MSP संदर्भ"
-  }
+  },
+  "disclaimer": "AGROVIA एक मार्गदर्शक है, वित्तीय सलाह नहीं। किसी भी लेन-देन से पहले हमेशा सत्यापित करें।",
+  "quickVoiceLabel": "क्विक वॉइस"
 }

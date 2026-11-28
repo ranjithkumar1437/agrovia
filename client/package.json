@@ -10,9 +10,12 @@
   },
   "dependencies": {
     "@mandimitra/shared": "*",
+    "@supabase/supabase-js": "^2.119.2",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "react-i18next": "^18.0.3",
+    "recharts": "^3.11.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.9",

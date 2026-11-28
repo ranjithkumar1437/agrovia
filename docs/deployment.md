@@ -1,4 +1,4 @@
-# MandiMitra AI — Deployment Guide
+# AGROVIA — Deployment Guide
 
 ## 1. Architecture Overview
 - **Frontend (`client/dist`)**: Static React + Vite + Tailwind PWA bundle served over HTTPS (required for Web Speech API and Service Worker registration).

@@ -19,9 +19,14 @@ export interface HistoryItem {
   evaluation: ClientEvaluationResult;
 }
 
+export type ThemeMode = 'light' | 'dark';
+export type TextSizeMode = 'normal' | 'large' | 'xlarge';
+
 export interface UserSettings {
   language: SupportedLanguage;
   defaultState: string;
   defaultDistrict: string;
   defaultTtsRate: number;
+  theme: ThemeMode;
+  textSize: TextSizeMode;
 }

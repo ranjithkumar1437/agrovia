@@ -20,17 +20,15 @@ interface ResultsCardProps {
 }
 
 const STATUS_BADGE_STYLES: Record<DataStatus, string> = {
-  LIVE: 'bg-emerald-100 text-emerald-900 border-emerald-400',
-  CACHED: 'bg-sky-100 text-sky-900 border-sky-400',
-  STALE: 'bg-amber-100 text-amber-950 border-amber-500',
-  SAMPLE: 'bg-purple-100 text-purple-950 border-purple-400',
-  UNAVAILABLE: 'bg-slate-200 text-slate-800 border-slate-400',
+  LIVE: 'badge badge-live',
+  CACHED: 'badge badge-cached',
+  STALE: 'badge badge-stale',
+  SAMPLE: 'badge badge-sample',
+  UNAVAILABLE: 'badge badge-unavailable',
 };
 
 export const DataStatusBadge: React.FC<{ status: DataStatus }> = ({ status }) => (
-  <span
-    className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wide ${STATUS_BADGE_STYLES[status]}`}
-  >
+  <span className={STATUS_BADGE_STYLES[status]} data-status={status}>
     {status === 'SAMPLE' ? 'Sample Data' : status}
   </span>
 );
@@ -106,54 +104,58 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
   return (
     <section
       aria-labelledby="results-heading"
-      className="rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-5"
+      className="glass-solid rounded-2xl border-brand-300 p-4 sm:p-6 space-y-5"
     >
-      <h2 id="results-heading" className="text-xl font-bold text-slate-900">
+      <h2 id="results-heading" className="text-xl font-bold text-forest">
         {messages.resultsTitle}
       </h2>
 
       {/* Gross -> Deductions -> Net */}
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
-        <div className="flex items-center justify-between text-base">
-          <span className="font-medium text-slate-800">
+      <div className="rounded-xl border border-brand-200 bg-brand-50/70 p-4 space-y-3">
+        <div className="flex items-center justify-between text-base gap-3">
+          <span className="font-medium text-ink break-words">
             {messages.grossAmountLabel} ({calculation.totalQuintals} qtl)
           </span>
-          <span className="font-bold text-slate-900">₹{calculation.grossAmountFormatted}</span>
+          <span className="font-bold text-forest tabular-nums">
+            ₹{calculation.grossAmountFormatted}
+          </span>
         </div>
 
         {calculation.deductions.length > 0 && (
-          <div className="border-t border-emerald-200 pt-2 space-y-1.5">
+          <div className="border-t border-brand-200 pt-2 space-y-1.5">
             {calculation.deductions.map((d) => (
               <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span className="text-slate-700">
+                <span className="text-ink-soft break-words">
                   - {d.label}
                   {d.isSample && (
-                    <span className="ml-2 inline-block rounded bg-amber-100 border border-amber-400 px-1.5 py-0.5 text-xs font-semibold text-amber-950">
-                      {d.sampleNotice}
-                    </span>
+                    <span className="badge badge-stale ml-2">{d.sampleNotice}</span>
                   )}
                 </span>
-                <span className="font-semibold text-red-700">- ₹{d.calculatedAmountFormatted}</span>
+                <span className="font-semibold text-error-ink tabular-nums">
+                  - ₹{d.calculatedAmountFormatted}
+                </span>
               </div>
             ))}
           </div>
         )}
 
-        <div className="flex items-center justify-between border-t border-emerald-200 pt-2 text-base">
-          <span className="font-medium text-slate-800">{messages.totalDeductionsLabel}</span>
-          <span className="font-semibold text-red-700">- ₹{calculation.totalDeductionsFormatted}</span>
+        <div className="flex items-center justify-between gap-3 border-t border-brand-200 pt-2 text-base">
+          <span className="font-medium text-ink">{messages.totalDeductionsLabel}</span>
+          <span className="font-semibold text-error-ink tabular-nums">
+            - ₹{calculation.totalDeductionsFormatted}
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-emerald-700 pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-brand-600 pt-3">
           <div>
-            <div className="text-lg font-bold text-emerald-950">{messages.netPaymentLabel}</div>
-            <div className="text-sm text-emerald-900">
+            <div className="text-lg font-bold text-forest">{messages.netPaymentLabel}</div>
+            <div className="text-sm text-brand-700">
               {messages.perQuintalNetLabel}: ₹{calculation.effectiveNetPricePerQuintal}/qtl
             </div>
           </div>
           <div
             data-testid="net-payment-value"
-            className="text-2xl sm:text-3xl font-extrabold text-emerald-800"
+            className="text-2xl sm:text-3xl font-extrabold text-brand-700 tabular-nums"
           >
             ₹{calculation.netPaymentFormatted}
           </div>
@@ -161,10 +163,10 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
       </div>
 
       {/* Plain-language explanation & Voice playback */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+      <div className="rounded-xl border border-glass-edge bg-sage/60 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 font-bold text-slate-900">
-            <Volume2 className="h-5 w-5 text-emerald-700" />
+          <div className="flex items-center gap-2 font-bold text-forest">
+            <Volume2 aria-hidden="true" className="h-5 w-5 text-brand-600" />
             <span>{messages.voiceOutputTitle}</span>
           </div>
 
@@ -174,29 +176,25 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
                 <button
                   type="button"
                   onClick={onPlayVoice}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-800"
+                  className="btn btn-primary btn-sm"
                 >
-                  <Play className="h-4 w-4" />
+                  <Play aria-hidden="true" className="h-4 w-4" />
                   <span>{messages.playVoice}</span>
                 </button>
               ) : (
-                <button
-                  type="button"
-                  onClick={onStopVoice}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-700 px-4 py-2 text-sm font-bold text-white hover:bg-red-800"
-                >
-                  <Square className="h-4 w-4" />
+                <button type="button" onClick={onStopVoice} className="btn btn-danger btn-sm">
+                  <Square aria-hidden="true" className="h-4 w-4" />
                   <span>{messages.stopVoice}</span>
                 </button>
               )}
 
-              <label className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700">
+              <label className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft">
                 <span>{messages.speedLabel}</span>
                 <select
                   aria-label={messages.speedLabel}
                   value={ttsRate}
                   onChange={(e) => onChangeTtsRate(Number(e.target.value))}
-                  className="rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-sm font-semibold text-slate-900"
+                  className="field-input min-h-9 w-auto px-2.5 py-1 text-sm font-semibold"
                 >
                   <option value={0.75}>0.75x</option>
                   <option value={1}>1.0x</option>
@@ -208,15 +206,12 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
         </div>
 
         {!voiceCaps.ttsSupported && (
-          <div
-            role="status"
-            className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-950"
-          >
+          <div role="status" className="sr-status sr-status-warning">
             {messages.ttsUnavailableBanner}
           </div>
         )}
 
-        <ul className="list-disc pl-5 space-y-1.5 text-base text-slate-800">
+        <ul className="list-disc pl-5 space-y-1.5 text-base text-ink">
           {explanation.bulletPoints.map((pt, idx) => (
             <li key={idx}>{pt}</li>
           ))}
@@ -225,20 +220,20 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
 
       {/* Market & MSP Comparison */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+        <div className="card p-4 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Info className="h-5 w-5 text-slate-600" />
+            <h3 className="text-base font-bold text-forest flex items-center gap-2">
+              <Info aria-hidden="true" className="h-5 w-5 text-ink-soft" />
               <span>Mandi Price Reference</span>
             </h3>
             <DataStatusBadge status={mandiPrices.status} />
           </div>
           {mandiRefModal !== null ? (
-            <div className="space-y-1 text-sm text-slate-800">
-              <div className="text-lg font-extrabold text-slate-900">
+            <div className="space-y-1 text-sm text-ink">
+              <div className="text-lg font-extrabold text-forest tabular-nums">
                 ₹{mandiRefModal} / quintal
               </div>
-              <div>
+              <div className="break-words">
                 {analysis.mandiComparison.referenceMandi}
                 {analysis.mandiComparison.referenceDistrict
                   ? ` (${analysis.mandiComparison.referenceDistrict})`
@@ -252,32 +247,32 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
                 </div>
               )}
               {mandiPrices.summary.averageModal?.reportingDate && (
-                <div className="text-xs text-slate-600">
+                <div className="text-xs text-ink-faint">
                   Arrival date: {mandiPrices.summary.averageModal.reportingDate}
                 </div>
               )}
             </div>
           ) : (
-            <p className="text-sm text-slate-700">{mandiPrices.message}</p>
+            <p className="text-sm text-ink-soft">{mandiPrices.message}</p>
           )}
           {analysis.mandiComparison.caveats.map((c, idx) => (
-            <p key={idx} className="text-xs text-slate-600">
+            <p key={idx} className="text-xs text-ink-faint">
               • {c}
             </p>
           ))}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+        <div className="card p-4 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-slate-900">MSP Reference</h3>
+            <h3 className="text-base font-bold text-forest">MSP Reference</h3>
             <DataStatusBadge status={msp.msp.status} />
           </div>
           {mspValue !== null ? (
-            <div className="space-y-1 text-sm text-slate-800">
-              <div className="text-lg font-extrabold text-slate-900">
+            <div className="space-y-1 text-sm text-ink">
+              <div className="text-lg font-extrabold text-forest tabular-nums">
                 ₹{mspValue} / quintal
               </div>
-              {msp.season && <div className="font-medium text-slate-700">Season: {msp.season}</div>}
+              {msp.season && <div className="font-medium text-ink-soft">Season: {msp.season}</div>}
               {analysis.mspComparison.differenceNetPerQuintal !== null && (
                 <div className="font-semibold">
                   Your net offer vs MSP:{' '}
@@ -290,45 +285,45 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
                   href={msp.msp.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 underline"
                 >
                   <span>{msp.notificationTitle ?? msp.msp.source}</span>
-                  <ExternalLink className="h-3 w-3" />
+                  <ExternalLink aria-hidden="true" className="h-3 w-3" />
                 </a>
               )}
               {msp.lastVerifiedOn && (
-                <div className="text-xs text-slate-600">Verified: {msp.lastVerifiedOn}</div>
+                <div className="text-xs text-ink-faint">Verified: {msp.lastVerifiedOn}</div>
               )}
             </div>
           ) : (
-            <p className="text-sm text-slate-700">{msp.msp.reason ?? 'MSP not available.'}</p>
+            <p className="text-sm text-ink-soft">{msp.msp.reason ?? 'MSP not available.'}</p>
           )}
-          <p className="text-xs font-semibold text-emerald-900">{msp.disclaimer}</p>
+          <p className="text-xs font-semibold text-brand-800">{msp.disclaimer}</p>
         </div>
       </div>
 
       {/* Interactive Follow-ups (Section 9) */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
-        <div className="text-sm font-bold text-slate-800">{messages.followups.title}</div>
+      <div className="rounded-xl border border-glass-edge bg-sage/60 p-4 space-y-3">
+        <div className="text-sm font-bold text-ink">{messages.followups.title}</div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={handleBetterMandi}
-            className="rounded-xl border border-emerald-700 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-900 hover:bg-emerald-50"
+            className="btn btn-secondary btn-sm text-xs sm:text-sm"
           >
             {messages.followups.betterMandi}
           </button>
           <button
             type="button"
             onClick={handleExplainMsp}
-            className="rounded-xl border border-emerald-700 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-900 hover:bg-emerald-50"
+            className="btn btn-secondary btn-sm text-xs sm:text-sm"
           >
             {messages.followups.explainMsp}
           </button>
           <button
             type="button"
             onClick={handleExplainDeductions}
-            className="rounded-xl border border-emerald-700 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-900 hover:bg-emerald-50"
+            className="btn btn-secondary btn-sm text-xs sm:text-sm"
           >
             {messages.followups.explainDeductions}
           </button>
@@ -336,7 +331,7 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
             <button
               type="button"
               onClick={onRecalculate}
-              className="rounded-xl border border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 hover:bg-slate-100"
+              className="btn btn-ghost btn-sm text-xs sm:text-sm"
             >
               {messages.followups.recalculate}
             </button>
@@ -345,7 +340,7 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
             <button
               type="button"
               onClick={onCompareMandis}
-              className="rounded-xl border border-slate-400 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 hover:bg-slate-100"
+              className="btn btn-ghost btn-sm text-xs sm:text-sm"
             >
               {messages.followups.compareMandis}
             </button>
@@ -353,16 +348,13 @@ export const ResultsCard: React.FC<ResultsCardProps> = ({
         </div>
 
         {followupNote && (
-          <div
-            role="status"
-            className="rounded-xl border border-emerald-300 bg-white p-3 text-sm text-slate-900"
-          >
+          <div role="status" className="sr-status sr-status-info">
             {followupNote}
           </div>
         )}
       </div>
 
-      <p className="text-xs font-medium text-slate-600">{analysis.farmerDecisionNote}</p>
+      <p className="text-xs font-medium text-ink-soft">{analysis.farmerDecisionNote}</p>
     </section>
   );
 };

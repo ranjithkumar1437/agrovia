@@ -19,33 +19,29 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 }) => {
   return (
     <section aria-labelledby="history-page-heading" className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
+      <div className="card p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2
               id="history-page-heading"
-              className="text-xl font-bold text-slate-900 flex items-center gap-2"
+              className="text-xl font-bold text-forest flex items-center gap-2"
             >
-              <History className="h-5 w-5 text-emerald-700" />
+              <History aria-hidden="true" className="h-5 w-5 text-brand-600" />
               <span>{messages.historyPage.title}</span>
             </h2>
-            <p className="text-sm text-slate-700 mt-1">{messages.historyPage.subtitle}</p>
+            <p className="text-sm text-ink-soft mt-1">{messages.historyPage.subtitle}</p>
           </div>
 
           {items.length > 0 && (
-            <button
-              type="button"
-              onClick={onClear}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm font-bold text-red-800 hover:bg-red-100"
-            >
-              <Trash2 className="h-4 w-4" />
+            <button type="button" onClick={onClear} className="btn btn-danger btn-sm">
+              <Trash2 aria-hidden="true" className="h-4 w-4" />
               <span>{messages.historyPage.clearButton}</span>
             </button>
           )}
         </div>
 
         {items.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-600">
+          <p className="rounded-xl border border-dashed border-brand-300 bg-brand-50/50 p-6 text-center text-sm text-ink-soft">
             {messages.historyPage.empty}
           </p>
         ) : (
@@ -53,18 +49,21 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             {items.map((item) => (
               <article
                 key={item.id}
-                className="rounded-xl border border-slate-200 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3"
+                className="rounded-xl border border-glass-edge bg-white p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3"
               >
-                <div className="space-y-1">
-                  <div className="font-bold text-slate-900">
+                <div className="space-y-1 min-w-0">
+                  <div className="font-bold text-forest break-words">
                     {item.evaluation.calculation.crop} • {item.evaluation.calculation.inputQuantity}{' '}
                     {item.evaluation.calculation.inputUnit}
                   </div>
-                  <div className="text-sm text-slate-700">
-                    Net: <strong className="text-emerald-800">₹{item.evaluation.calculation.netPaymentFormatted}</strong>{' '}
+                  <div className="text-sm text-ink-soft">
+                    Net:{' '}
+                    <strong className="text-brand-700">
+                      ₹{item.evaluation.calculation.netPaymentFormatted}
+                    </strong>{' '}
                     (Gross ₹{item.evaluation.calculation.grossAmountFormatted})
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-ink-faint">
                     <span>{new Date(item.createdAt).toLocaleString()}</span>
                     <DataStatusBadge status={item.evaluation.mandiPrices.status} />
                   </div>
@@ -73,9 +72,9 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onReopen(item)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-700 bg-white px-3 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-50"
+                  className="btn btn-secondary btn-sm"
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  <RotateCcw aria-hidden="true" className="h-4 w-4" />
                   <span>{messages.historyPage.reopenButton}</span>
                 </button>
               </article>

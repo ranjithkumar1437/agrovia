@@ -15,22 +15,30 @@ const MSP_CACHE_PREFIX = 'mandimitra_msp_cache_';
 const MSP_CATALOG_KEY = 'mandimitra_msp_catalog_v1';
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  language: 'te',
+  language: 'en',
   defaultState: '',
   defaultDistrict: '',
   defaultTtsRate: 1,
+  theme: 'light',
+  textSize: 'normal',
 };
 
 function sanitizeSettings(parsed: Partial<UserSettings> | null): UserSettings {
   if (!parsed) return DEFAULT_SETTINGS;
   return {
-    language: parsed.language === 'hi' || parsed.language === 'en' ? parsed.language : 'te',
+    language:
+      parsed.language === 'hi' || parsed.language === 'te' || parsed.language === 'en'
+        ? parsed.language
+        : 'en',
     defaultState: typeof parsed.defaultState === 'string' ? parsed.defaultState : '',
     defaultDistrict: typeof parsed.defaultDistrict === 'string' ? parsed.defaultDistrict : '',
     defaultTtsRate:
       typeof parsed.defaultTtsRate === 'number' && parsed.defaultTtsRate >= 0.5
         ? parsed.defaultTtsRate
         : 1,
+    theme: parsed.theme === 'dark' ? 'dark' : 'light',
+    textSize:
+      parsed.textSize === 'large' || parsed.textSize === 'xlarge' ? parsed.textSize : 'normal',
   };
 }
 

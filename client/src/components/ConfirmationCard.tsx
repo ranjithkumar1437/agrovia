@@ -113,24 +113,21 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
   return (
     <section
       aria-labelledby="confirm-card-heading"
-      className="rounded-2xl border-2 border-emerald-700 bg-white p-4 sm:p-6 shadow-sm"
+      className="glass-solid rounded-2xl border-brand-300 p-4 sm:p-6"
     >
       <div className="mb-4">
         <h2
           id="confirm-card-heading"
-          className="text-xl font-bold text-emerald-900 flex items-center gap-2"
+          className="text-xl font-bold text-forest flex items-center gap-2"
         >
-          <CheckCircle2 className="h-6 w-6 text-emerald-700 shrink-0" />
+          <CheckCircle2 aria-hidden="true" className="h-6 w-6 text-brand-600 shrink-0" />
           <span>{messages.confirmCardTitle}</span>
         </h2>
-        <p className="text-sm text-slate-700 mt-1">{messages.confirmCardSubtitle}</p>
+        <p className="text-sm text-ink-soft mt-1">{messages.confirmCardSubtitle}</p>
       </div>
 
       {isDirtySinceCalc && (
-        <div
-          role="status"
-          className="mb-4 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm font-medium text-amber-950"
-        >
+        <div role="status" className="sr-status sr-status-warning mb-4">
           {messages.editedNotice}
         </div>
       )}
@@ -138,7 +135,7 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Crop */}
         <div>
-          <label htmlFor="field-crop" className="block text-sm font-semibold text-slate-800 mb-1">
+          <label htmlFor="field-crop" className="field-label">
             {messages.cropLabel}
           </label>
           <input
@@ -147,7 +144,7 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
             value={form.crop}
             onChange={(e) => updateField('crop', e.target.value)}
             placeholder="Paddy, Cotton, Chilli..."
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+            className="field-input"
           />
           <datalist id="crop-options">
             {CROP_DICTIONARY.map((c) => (
@@ -161,7 +158,7 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
           <div>
             <label
               htmlFor="field-quantity"
-              className="block text-sm font-semibold text-slate-800 mb-1"
+              className="field-label"
             >
               {messages.quantityLabel}
             </label>
@@ -173,13 +170,13 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
               step="any"
               value={form.quantity}
               onChange={(e) => updateField('quantity', e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+              className="field-input"
             />
           </div>
           <div>
             <label
               htmlFor="field-quantity-unit"
-              className="block text-sm font-semibold text-slate-800 mb-1"
+              className="field-label"
             >
               {messages.quantityUnitLabel}
             </label>
@@ -187,10 +184,8 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
               id="field-quantity-unit"
               value={form.quantityUnit}
               onChange={(e) => updateField('quantityUnit', e.target.value as QuantityUnit | '')}
-              className={`w-full rounded-xl border px-3 py-2 text-base text-slate-900 focus:outline-none focus:ring-2 ${
-                !form.quantityUnit
-                  ? 'border-amber-500 bg-amber-50 focus:ring-amber-200'
-                  : 'border-slate-300 bg-white focus:border-emerald-700 focus:ring-emerald-200'
+              className={`field-input ${
+                !form.quantityUnit ? 'border-warning bg-warning-bg' : ''
               }`}
             >
               <option value="">--</option>
@@ -205,11 +200,8 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
 
         {/* Conditional kgPerLocalUnit */}
         {needsLocalUnitWeight && (
-          <div className="sm:col-span-2 rounded-xl border-2 border-amber-500 bg-amber-50 p-3">
-            <label
-              htmlFor="field-kg-per-unit"
-              className="block text-sm font-bold text-amber-950 mb-1"
-            >
+          <div className="sm:col-span-2 rounded-xl border border-warning bg-warning-bg p-3">
+            <label htmlFor="field-kg-per-unit" className="field-label text-warning-ink">
               {messages.kgPerLocalUnitLabel}
             </label>
             <input
@@ -221,7 +213,7 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
               value={form.kgPerLocalUnit}
               onChange={(e) => updateField('kgPerLocalUnit', e.target.value)}
               placeholder="e.g. 50"
-              className="w-full sm:w-56 rounded-xl border border-amber-600 bg-white px-3 py-2 text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-300"
+              className="field-input w-full sm:w-56"
             />
           </div>
         )}
@@ -230,7 +222,7 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
         <div>
           <label
             htmlFor="field-offer-price"
-            className="block text-sm font-semibold text-slate-800 mb-1"
+            className="field-label"
           >
             {messages.offerPriceLabel}
           </label>
@@ -242,14 +234,14 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
             step="any"
             value={form.offerPrice}
             onChange={(e) => updateField('offerPrice', e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+            className="field-input"
           />
         </div>
 
         <div>
           <label
             htmlFor="field-price-unit"
-            className="block text-sm font-semibold text-slate-800 mb-1"
+            className="field-label"
           >
             {messages.priceUnitLabel}
           </label>
@@ -257,11 +249,7 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
             id="field-price-unit"
             value={form.priceUnit}
             onChange={(e) => updateField('priceUnit', e.target.value as PriceUnit | '')}
-            className={`w-full rounded-xl border px-3 py-2 text-base text-slate-900 focus:outline-none focus:ring-2 ${
-              !form.priceUnit
-                ? 'border-amber-500 bg-amber-50 focus:ring-amber-200'
-                : 'border-slate-300 bg-white focus:border-emerald-700 focus:ring-emerald-200'
-            }`}
+            className={`field-input ${!form.priceUnit ? 'border-warning bg-warning-bg' : ''}`}
           >
             <option value="">--</option>
             <option value="per_quintal">{messages.priceUnits.per_quintal}</option>
@@ -274,7 +262,7 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
 
         {/* Location */}
         <div>
-          <label htmlFor="field-state" className="block text-sm font-semibold text-slate-800 mb-1">
+          <label htmlFor="field-state" className="field-label">
             {messages.stateLabel}
           </label>
           <input
@@ -282,14 +270,14 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
             value={form.state}
             onChange={(e) => updateField('state', e.target.value)}
             placeholder="Andhra Pradesh, Telangana..."
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+            className="field-input"
           />
         </div>
 
         <div>
           <label
             htmlFor="field-district"
-            className="block text-sm font-semibold text-slate-800 mb-1"
+            className="field-label"
           >
             {messages.districtLabel}
           </label>
@@ -298,28 +286,28 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
             value={form.district}
             onChange={(e) => updateField('district', e.target.value)}
             placeholder="Guntur, Warangal..."
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+            className="field-input"
           />
         </div>
       </div>
 
       {/* Deductions */}
-      <div className="mt-6 border-t border-slate-200 pt-4">
+      <div className="mt-6 border-t border-glass-edge pt-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 className="text-base font-bold text-slate-900">{messages.deductionsTitle}</h3>
+          <h3 className="text-base font-bold text-forest">{messages.deductionsTitle}</h3>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={addCustomDeduction}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-700 bg-white px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+              className="btn btn-secondary btn-sm"
             >
-              <Plus className="h-4 w-4" />
+              <Plus aria-hidden="true" className="h-4 w-4" />
               <span>{messages.addDeductionButton}</span>
             </button>
             <button
               type="button"
               onClick={loadSampleDeductions}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100"
+              className="btn btn-ghost btn-sm"
             >
               <span>{messages.addSampleDeductionsButton}</span>
             </button>
@@ -329,14 +317,9 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
         {form.deductions.length > 0 && (
           <div className="space-y-3">
             {form.deductions.map((ded, idx) => (
-              <div
-                key={ded.id}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2"
-              >
+              <div key={ded.id} className="rounded-xl border border-glass-edge bg-sage/60 p-3 space-y-2">
                 {ded.isSample && (
-                  <span className="inline-block rounded-full bg-amber-100 border border-amber-400 px-2.5 py-0.5 text-xs font-bold text-amber-950">
-                    {messages.sampleDeductionBadge}
-                  </span>
+                  <span className="badge badge-stale">{messages.sampleDeductionBadge}</span>
                 )}
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                   <input
@@ -344,7 +327,7 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
                     value={ded.label}
                     onChange={(e) => updateDeduction(idx, { label: e.target.value }, true)}
                     placeholder={messages.deductionLabelPlaceholder}
-                    className="sm:col-span-5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900"
+                    className="field-input sm:col-span-5"
                   />
                   <select
                     aria-label="Deduction type"
@@ -352,7 +335,7 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
                     onChange={(e) =>
                       updateDeduction(idx, { type: e.target.value as DeductionType }, true)
                     }
-                    className="sm:col-span-3 rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900"
+                    className="field-input sm:col-span-3"
                   >
                     <option value="percentage">{messages.deductionTypes.percentage}</option>
                     <option value="flat">{messages.deductionTypes.flat}</option>
@@ -368,15 +351,15 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
                     step="any"
                     value={ded.rate}
                     onChange={(e) => updateDeduction(idx, { rate: e.target.value }, true)}
-                    className="sm:col-span-3 rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900"
+                    className="field-input sm:col-span-3"
                   />
                   <button
                     type="button"
                     aria-label={messages.removeLabel}
                     onClick={() => removeDeduction(idx)}
-                    className="sm:col-span-1 inline-flex items-center justify-center rounded-xl border border-red-200 bg-white p-2 text-red-700 hover:bg-red-50"
+                    className="btn btn-danger btn-sm sm:col-span-1 px-2"
                   >
-                    <Trash2 className="h-5 w-5" />
+                    <Trash2 aria-hidden="true" className="h-5 w-5" />
                   </button>
                 </div>
               </div>
@@ -386,11 +369,8 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
       </div>
 
       {validationError && (
-        <div
-          role="alert"
-          className="mt-4 flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-900"
-        >
-          <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-red-700" />
+        <div role="alert" className="sr-status sr-status-error mt-4">
+          <AlertTriangle aria-hidden="true" className="h-5 w-5 shrink-0 mt-0.5" />
           <span>{validationError}</span>
         </div>
       )}
@@ -399,7 +379,7 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
         <button
           type="button"
           onClick={onConfirm}
-          className="w-full rounded-xl bg-emerald-700 px-5 py-3 text-lg font-bold text-white shadow-sm hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-300"
+          className="btn btn-primary btn-lg w-full"
         >
           {messages.confirmAndCalculate}
         </button>

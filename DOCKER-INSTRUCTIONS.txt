@@ -1,0 +1,47 @@
+MandiMitra AI Docker Setup Instructions
+
+1. OPEN DOCKER DESKTOP
+   - Click the Windows Start button
+   - Search for "Docker Desktop" and open the application
+   - Wait for the whale icon to appear in the system tray (bottom-right)
+   - Ensure it shows "Docker Desktop is running"
+
+2. OPEN TERMINAL
+   - Open PowerShell or Command Prompt
+   - Navigate to the project folder:
+     cd C:\Users\D Ranjith kumar\OneDrive\Desktop\mandimitra-ai 2
+
+3. START THE SERVICES
+   - Run: docker compose up --build
+   - This will:
+     * Build the Docker images (first time only)
+     * Start the API server on port 4000
+     * Start the web server on port 8080
+   - Wait for the containers to initialize (takes ~30-60 seconds first time)
+
+4. ACCESS THE APPLICATION
+   - Open your web browser
+   - Go to: http://localhost:8080
+   - The MandiMitra AI interface should load
+   - Try the Voice tab to see the new holographic interface
+
+5. TO VIEW LOGS (optional)
+   - To see container output: docker compose logs -f
+   - To stop: docker compose down
+
+6. FIRST-TIME SETUP
+   - On first run, the .env file should already exist (you previously opened .env.example)
+   - If prompted, check .env has the correct settings:
+     - DATA_GOV_IN_API_KEY (optional - works guest mode without it)
+     - NODE_ENV=production
+     - CORS_ORIGIN=http://localhost:8080
+
+7. VERIFY EVERYTHING WORKS
+   - Open http://localhost:4000/api/health - should show {"ok":true}
+   - Open http://localhost:8080 - should show the app
+   - Try the Voice feature
+
+TROUBLESHOOTING:
+- If Docker says "Cannot connect to the Docker daemon", make sure Docker Desktop is fully running (wait for the whale icon)
+- If port 4000 or 8080 is already in use, modify the docker-compose.yml ports section
+- If you get permission errors, run your terminal as Administrator

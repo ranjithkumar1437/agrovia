@@ -1,5 +1,5 @@
 {
-  "appTitle": "MandiMitra AI",
+  "appTitle": "AGROVIA",
   "tagline": "Every Farmer's Voice. Every Fair Price.",
   "guestBadge": "Guest Mode • No login needed",
   "offlineBanner": "You are offline. Voice parsing & calculator still work on your phone.",
@@ -107,9 +107,17 @@
     "defaultSpeedLabel": "Default Voice Speed",
     "saveSuccess": "Settings saved on this device.",
     "privacyTitle": "Privacy & Data Control",
-    "privacyBody": "Guest mode works with zero login. MandiMitra AI never logs or stores raw voice audio.",
+    "privacyBody": "Guest mode works with zero login. AGROVIA never logs or stores raw voice audio.",
     "deleteAllButton": "Delete My Data",
-    "deletedSuccess": "All saved history and preferences on this device have been deleted."
+    "deletedSuccess": "All saved history and preferences on this device have been deleted.",
+    "themeLabel": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "textSizeLabel": "Text size",
+    "textSizeNormal": "Normal",
+    "textSizeLarge": "Large",
+    "textSizeXLarge": "Extra large",
+    "voiceSpeedLabel": "Default voice speed"
   },
   "units": {
     "kg": "kg",
@@ -139,7 +147,7 @@
     "backToApp": "Back to App",
     "welcomeTitle": "Welcome back, Farmer",
     "welcomeSubtitle": "Sign in to sync your crop offer checks, or continue in Guest Mode with zero login.",
-    "registerTitle": "Create Your MandiMitra Account",
+    "registerTitle": "Create Your AGROVIA Account",
     "registerSubtitle": "Save your preferred language and calculation history across sessions.",
     "identifierLabel": "Email or Mobile Number",
     "identifierPlaceholder": "e.g. 9876543210 or raju@example.com",
@@ -162,7 +170,7 @@
     "createAccountButton": "Create Account",
     "creatingAccount": "Creating account...",
     "continueGuestButton": "Continue as Guest",
-    "noAccountPrompt": "New to MandiMitra AI?",
+    "noAccountPrompt": "New to AGROVIA?",
     "goToRegister": "Create an account",
     "haveAccountPrompt": "Already have an account?",
     "goToLogin": "Login here",
@@ -170,5 +178,7 @@
     "heroPoint1": "Voice-first offer check in Telugu, Hindi & English",
     "heroPoint2": "Decimal-safe net payment & sample-fee transparency",
     "heroPoint3": "Verified Agmarknet & Government MSP references"
-  }
+  },
+  "disclaimer": "AGROVIA is a guide, not financial advice. Always verify before any transaction.",
+  "quickVoiceLabel": "Quick voice"
 }

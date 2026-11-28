@@ -5,3 +5,9 @@ dist/
 coverage/
 *.log
 data/auth-users.local.json
+.opencode/
+check.txt
+shared/src/**/*.js
+shared/src/**/*.js.map
+shared/src/**/*.d.ts
+shared/src/**/*.d.ts.map

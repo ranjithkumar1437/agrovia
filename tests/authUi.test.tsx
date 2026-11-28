@@ -42,7 +42,7 @@ describe('Premium Login, Registration & Guest Mode Integration', () => {
     // Switch to English on auth page
     fireEvent.click(screen.getByRole('button', { name: 'English' }));
 
-    expect(screen.getByText('MandiMitra AI')).toBeInTheDocument();
+    expect(screen.getByText('AGROVIA')).toBeInTheDocument();
     expect(screen.getByText("Every Farmer's Voice. Every Fair Price.")).toBeInTheDocument();
 
     // Show/hide password toggle works
@@ -77,7 +77,8 @@ describe('Premium Login, Registration & Guest Mode Integration', () => {
     expect(screen.getByLabelText('పూర్తి పేరు')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'ఖాతా సృష్టించండి' }).length).toBeGreaterThanOrEqual(2);
 
-    // Continue as Guest enters dashboard
+    // Continue as Guest enters dashboard (from login view)
+    fireEvent.click(screen.getByRole('button', { name: 'లాగిన్' }));
     fireEvent.click(screen.getByRole('button', { name: /అతిథిగా కొనసాగండి/ }));
     expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument();
   });

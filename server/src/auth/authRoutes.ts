@@ -3,7 +3,15 @@ import { z } from 'zod';
 import { SupportedLanguageSchema } from '@mandimitra/shared';
 import { hashPassword, verifyPassword } from './passwordHash.js';
 import { SessionTokenService } from './sessionToken.js';
-import { PublicUserProfile, UserStore, normalizeMobile, toPublicUser } from './userStore.js';
+import {
+  PublicUserProfile,
+  UserStore,
+  normalizeMobile,
+  toPublicUser,
+  StoredAccountTransaction,
+} from './userStore.js';
+import { SupabaseUserStore, toPublicUserFromSupabase } from './supabaseUserStore.js';
+import { isSupabaseConfigured } from '../db/supabaseClient.js';
 
 export const RegisterInputSchema = z
   .object({
@@ -57,13 +65,70 @@ function extractBearerToken(req: Request): string | null {
   return match?.[1]?.trim() || null;
 }
 
+// ─── Unified store interface ─────────────────────────────────────────────────
+// Both UserStore (in-memory) and SupabaseUserStore implement the same async API.
+// UserStore methods are sync — we wrap them to present a uniform async interface.
+
+interface IUserStore {
+  findById(id: string): Promise<{ id: string; fullName: string; mobileNumber: string; email: string; preferredLanguage: string; passwordHash: string; createdAt: string } | undefined>;
+  findByEmailOrMobile(identifier: string): Promise<{ id: string; fullName: string; mobileNumber: string; email: string; preferredLanguage: string; passwordHash: string; createdAt: string } | undefined>;
+  createUser(input: { fullName: string; mobileNumber: string; email: string; preferredLanguage: any; passwordHash: string }): Promise<{ id: string; fullName: string; mobileNumber: string; email: string; preferredLanguage: string; passwordHash: string; createdAt: string }>;
+  listTransactionsForUser(userId: string): Promise<StoredAccountTransaction[]>;
+  addTransactionForUser(userId: string, tx: Omit<StoredAccountTransaction, 'id' | 'userId' | 'createdAt'>): Promise<StoredAccountTransaction>;
+}
+
+// Wrap synchronous UserStore to satisfy async interface
+class SyncUserStoreAdapter implements IUserStore {
+  constructor(private readonly store: UserStore) {}
+
+  async findById(id: string) {
+    const user = this.store.findById(id);
+    return user ? { ...user, fullName: user.fullName } : undefined;
+  }
+  async findByEmailOrMobile(identifier: string) {
+    return this.store.findByEmailOrMobile(identifier) as any;
+  }
+  async createUser(input: any) {
+    return this.store.createUser(input) as any;
+  }
+  async listTransactionsForUser(userId: string) {
+    return this.store.listTransactionsForUser(userId);
+  }
+  async addTransactionForUser(userId: string, tx: any) {
+    return this.store.addTransactionForUser(userId, tx);
+  }
+}
+
+// ─── Helper: build PublicUserProfile from any store record ───────────────────
+function toPublicProfile(user: { id: string; fullName: string; mobileNumber: string; email: string; preferredLanguage: string; createdAt: string }): PublicUserProfile {
+  return {
+    id: user.id,
+    fullName: user.fullName,
+    mobileNumber: user.mobileNumber,
+    email: user.email,
+    preferredLanguage: user.preferredLanguage as any,
+    createdAt: user.createdAt,
+  };
+}
+
 export function createAuthRouter(options: AuthModuleOptions = {}): {
   router: Router;
   requireAuth: (req: AuthenticatedRequest, res: Response, next: NextFunction) => void;
 } {
   const authEnabled = options.authEnabled ?? process.env.AUTH_ENABLED !== 'false';
-  const userStore = options.userStore ?? new UserStore();
   const tokenService = options.tokenService ?? new SessionTokenService();
+
+  // Auto-select Supabase store when configured; fall back to in-memory UserStore.
+  let store: IUserStore;
+  if (options.userStore) {
+    store = new SyncUserStoreAdapter(options.userStore);
+  } else if (isSupabaseConfigured()) {
+    store = new SupabaseUserStore();
+    console.info('[Auth] Using SupabaseUserStore for persistent user data.');
+  } else {
+    store = new SyncUserStoreAdapter(new UserStore());
+    console.warn('[Auth] Supabase not configured — using in-memory UserStore (data not persisted).');
+  }
 
   const router = express.Router();
 
@@ -96,14 +161,16 @@ export function createAuthRouter(options: AuthModuleOptions = {}): {
       res.status(401).json({ error: 'INVALID_TOKEN', message: 'Session expired or invalid.' });
       return;
     }
-    const user = userStore.findById(payload.sub);
-    if (!user) {
-      res.status(401).json({ error: 'UNAUTHORIZED', message: 'User account not found.' });
-      return;
-    }
-    req.authUser = toPublicUser(user);
-    req.authToken = token;
-    next();
+    // Async lookup — we resolve user, then continue
+    store.findById(payload.sub).then((user) => {
+      if (!user) {
+        res.status(401).json({ error: 'UNAUTHORIZED', message: 'User account not found.' });
+        return;
+      }
+      req.authUser = toPublicProfile(user);
+      req.authToken = token;
+      next();
+    }).catch(next);
   };
 
   router.get('/auth/status', (_req: Request, res: Response) => {
@@ -111,6 +178,7 @@ export function createAuthRouter(options: AuthModuleOptions = {}): {
       configured: authEnabled,
       guestModeSupported: true,
       passwordResetConfigured: false,
+      backend: isSupabaseConfigured() ? 'supabase' : 'memory',
     });
   });
 
@@ -121,7 +189,7 @@ export function createAuthRouter(options: AuthModuleOptions = {}): {
       try {
         const input = RegisterInputSchema.parse(req.body);
         const passwordHash = await hashPassword(input.password);
-        const user = userStore.createUser({
+        const user = await store.createUser({
           fullName: input.fullName,
           mobileNumber: input.mobileNumber,
           email: input.email,
@@ -134,7 +202,7 @@ export function createAuthRouter(options: AuthModuleOptions = {}): {
           rememberMe: false,
         });
         res.status(201).json({
-          user: toPublicUser(user),
+          user: toPublicProfile(user),
           token: session.token,
           expiresAt: session.expiresAt,
         });
@@ -155,7 +223,7 @@ export function createAuthRouter(options: AuthModuleOptions = {}): {
         }
         next(err);
       }
-    }
+    },
   );
 
   router.post(
@@ -164,7 +232,7 @@ export function createAuthRouter(options: AuthModuleOptions = {}): {
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const input = LoginInputSchema.parse(req.body);
-        const user = userStore.findByEmailOrMobile(input.identifier);
+        const user = await store.findByEmailOrMobile(input.identifier);
         if (!user) {
           res.status(401).json({
             error: 'INVALID_CREDENTIALS',
@@ -186,14 +254,14 @@ export function createAuthRouter(options: AuthModuleOptions = {}): {
           rememberMe: input.rememberMe,
         });
         res.json({
-          user: toPublicUser(user),
+          user: toPublicProfile(user),
           token: session.token,
           expiresAt: session.expiresAt,
         });
       } catch (err) {
         next(err);
       }
-    }
+    },
   );
 
   router.post('/auth/logout', ensureConfigured, (req: Request, res: Response) => {
@@ -217,23 +285,27 @@ export function createAuthRouter(options: AuthModuleOptions = {}): {
     res.json({ user: req.authUser });
   });
 
-  router.get('/account/transactions', requireAuth, (req: AuthenticatedRequest, res: Response) => {
-    const items = userStore.listTransactionsForUser(req.authUser!.id);
-    res.json({ transactions: items });
+  router.get('/account/transactions', requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      const items = await store.listTransactionsForUser(req.authUser!.id);
+      res.json({ transactions: items });
+    } catch (err) {
+      next(err);
+    }
   });
 
   router.post(
     '/account/transactions',
     requireAuth,
-    (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
       try {
         const tx = SaveAccountTxSchema.parse(req.body);
-        const saved = userStore.addTransactionForUser(req.authUser!.id, tx);
+        const saved = await store.addTransactionForUser(req.authUser!.id, tx);
         res.status(201).json({ transaction: saved });
       } catch (err) {
         next(err);
       }
-    }
+    },
   );
 
   return { router, requireAuth };

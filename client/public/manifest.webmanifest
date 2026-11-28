@@ -1,11 +1,11 @@
 {
-  "name": "MandiMitra AI",
-  "short_name": "MandiMitra",
+  "name": "AGROVIA",
+  "short_name": "AGROVIA",
   "description": "Every Farmer's Voice. Every Fair Price.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#15803d",
+  "background_color": "#F4F8F3",
+  "theme_color": "#073B2A",
   "icons": [
     {
       "src": "/icon.svg",

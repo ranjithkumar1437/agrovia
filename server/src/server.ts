@@ -29,5 +29,5 @@ const app = createApp({
 });
 
 app.listen(PORT, () => {
-  console.info(`MandiMitra server listening on http://localhost:${PORT}`);
+  console.info(`AGROVIA server listening on http://localhost:${PORT}`);
 });

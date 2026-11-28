@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { SupportedLanguage } from '@mandimitra/shared';
 import { I18nMessages } from '../../i18n/index.js';
-import { MandiMitraLogo } from '../MandiMitraLogo.js';
+import { AgroviaLogo } from '../AgroviaLogo.js';
 import {
   AuthSession,
   fetchAuthStatus,
@@ -30,7 +30,14 @@ interface AuthPortalProps {
   onLanguageChange: (lang: SupportedLanguage) => void;
   onAuthenticated: (session: AuthSession) => void;
   onContinueAsGuest: () => void;
+  onBack: () => void;
 }
+
+const LANG_OPTIONS = [
+  { code: 'te', label: 'తెలుగు' },
+  { code: 'hi', label: 'हिन्दी' },
+  { code: 'en', label: 'English' },
+] as const;
 
 export const AuthPortal: React.FC<AuthPortalProps> = ({
   initialMode = 'login',
@@ -39,6 +46,7 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
   onLanguageChange,
   onAuthenticated,
   onContinueAsGuest,
+  onBack,
 }) => {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [authConfigured, setAuthConfigured] = useState<boolean | null>(null);
@@ -110,9 +118,10 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
     });
     setLoading(false);
 
-    if (!result.ok) {
-      if (result.notConfigured) setAuthConfigured(false);
-      setError(result.message);
+    if (result.ok === false) {
+      const errorResult = result as { ok: false; notConfigured?: boolean; message: string };
+      if (errorResult.notConfigured) setAuthConfigured(false);
+      setError(errorResult.message);
       return;
     }
     onAuthenticated(result.session);
@@ -159,9 +168,10 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
     });
     setLoading(false);
 
-    if (!result.ok) {
-      if (result.notConfigured) setAuthConfigured(false);
-      setError(result.message);
+    if (result.ok === false) {
+      const errorResult = result as { ok: false; notConfigured?: boolean; message: string };
+      if (errorResult.notConfigured) setAuthConfigured(false);
+      setError(errorResult.message);
       return;
     }
     onLanguageChange(result.session.user.preferredLanguage);
@@ -175,35 +185,33 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-emerald-100/70 text-slate-900 overflow-x-hidden flex flex-col">
+    <div className="mesh-bg min-h-screen overflow-x-hidden flex flex-col text-ink">
       {/* Top Bar */}
       <div className="mx-auto w-full max-w-6xl px-4 pt-4 flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
-          onClick={onContinueAsGuest}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-sm font-bold text-emerald-900 shadow-sm hover:bg-emerald-50"
+          onClick={onBack}
+          className="btn btn-ghost btn-sm"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           <span>{messages.auth.backToApp}</span>
         </button>
 
-        <div role="group" aria-label={messages.languageLabel} className="flex items-center gap-1">
-          {(
-            [
-              { code: 'te', label: 'తెలుగు' },
-              { code: 'hi', label: 'हिन्दी' },
-              { code: 'en', label: 'English' },
-            ] as const
-          ).map((opt) => (
+        <div
+          role="group"
+          aria-label={messages.languageLabel}
+          className="flex items-center gap-1 rounded-full border border-forest/15 bg-white/80 p-1 backdrop-blur-md"
+        >
+          {LANG_OPTIONS.map((opt) => (
             <button
               key={opt.code}
               type="button"
               aria-pressed={language === opt.code}
               onClick={() => onLanguageChange(opt.code)}
-              className={`rounded-xl border px-3 py-1.5 text-xs sm:text-sm font-bold transition ${
+              className={`rounded-full px-3 py-1.5 text-xs sm:text-sm font-bold transition ${
                 language === opt.code
-                  ? 'border-emerald-700 bg-emerald-700 text-white'
-                  : 'border-emerald-200 bg-white text-emerald-900 hover:bg-emerald-50'
+                  ? 'bg-forest text-white shadow-sm'
+                  : 'text-forest/80 hover:bg-brand-500/10'
               }`}
             >
               {opt.label}
@@ -214,34 +222,35 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
 
       {/* Split-Screen Auth Container */}
       <div className="mx-auto w-full max-w-6xl flex-1 px-3 sm:px-4 py-5 sm:py-8 flex items-center">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden shadow-xl border border-emerald-200 bg-white">
+        <div className="glass-solid w-full grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-3xl shadow-lift animate-rise">
           {/* Left Hero Brand Panel */}
-          <aside className="lg:col-span-5 relative bg-gradient-to-br from-emerald-950 via-emerald-800 to-emerald-700 text-white p-6 sm:p-8 flex flex-col justify-between overflow-hidden">
-            {/* Subtle agricultural contour decoration */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 400 400"
-              className="pointer-events-none absolute -bottom-16 -right-16 w-72 h-72 text-emerald-500/20"
-              fill="currentColor"
-            >
-              <circle cx="200" cy="200" r="180" />
-              <path d="M40 280 Q140 210 240 270 T390 250 L390 400 L40 400 Z" opacity="0.5" />
-            </svg>
+          <aside className="lg:col-span-5 relative bg-gradient-to-br from-forest via-brand-800 to-brand-600 text-white p-6 sm:p-8 flex flex-col justify-between overflow-hidden">
+            {/* Decorative agricultural glow */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <div className="absolute -bottom-20 -right-16 h-64 w-64 rounded-full bg-gold/25 blur-3xl animate-float" />
+              <div className="absolute -left-16 top-10 h-52 w-52 rounded-full bg-brand-400/30 blur-3xl animate-float [animation-delay:1.8s]" />
+            </div>
 
             <div className="relative z-10 space-y-5">
               <div className="flex items-center gap-3.5">
-                <MandiMitraLogo size="lg" className="drop-shadow-md" />
+                <AgroviaLogo size="lg" className="drop-shadow-md" />
                 <div>
                   <div className="text-2xl font-extrabold tracking-tight">{messages.appTitle}</div>
-                  <p className="text-sm text-emerald-100">{messages.tagline}</p>
+                  <p className="text-sm text-brand-100">{messages.tagline}</p>
                 </div>
               </div>
 
               <div className="space-y-3 pt-2">
                 {[messages.auth.heroPoint1, messages.auth.heroPoint2, messages.auth.heroPoint3].map(
                   (pt, i) => (
-                    <div key={i} className="flex items-start gap-2.5 text-sm text-emerald-50">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-300 shrink-0 mt-0.5" />
+                    <div
+                      key={i}
+                      className="glass-dark flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-sm text-brand-100"
+                    >
+                      <CheckCircle2
+                        aria-hidden="true"
+                        className="h-5 w-5 text-gold shrink-0 mt-0.5"
+                      />
                       <span>{pt}</span>
                     </div>
                   )
@@ -249,24 +258,28 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
               </div>
             </div>
 
-            <div className="relative z-10 mt-6 pt-4 border-t border-emerald-600/60 flex items-center gap-2 text-xs text-emerald-100">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-200" />
+            <div className="relative z-10 mt-6 pt-4 border-t border-white/20 flex items-start gap-2 text-xs text-brand-100/90">
+              <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-gold mt-0.5" />
               <span>{messages.settingsPage.privacyBody}</span>
             </div>
           </aside>
 
           {/* Right White Form Card */}
-          <main className="lg:col-span-7 p-5 sm:p-8 md:p-10 bg-white transition-all duration-200">
+          <main className="lg:col-span-7 p-5 sm:p-8 md:p-10 bg-white/95 backdrop-blur-xl transition-all duration-200">
             {/* Mode Tabs */}
-            <div className="grid grid-cols-2 gap-2 rounded-2xl bg-emerald-50 p-1.5 mb-6 border border-emerald-100">
+            <div
+              role="group"
+              aria-label={messages.auth.loginButton}
+              className="grid grid-cols-2 gap-2 rounded-2xl bg-brand-50 p-1.5 mb-6 border border-brand-100"
+            >
               <button
                 type="button"
                 aria-pressed={mode === 'login'}
                 onClick={() => switchMode('login')}
                 className={`rounded-xl py-2.5 px-3 text-sm sm:text-base font-bold transition ${
                   mode === 'login'
-                    ? 'bg-white text-emerald-900 shadow-sm'
-                    : 'text-emerald-800 hover:text-emerald-950'
+                    ? 'bg-white text-forest shadow-soft'
+                    : 'text-brand-700 hover:text-forest'
                 }`}
               >
                 {messages.auth.loginButton}
@@ -277,8 +290,8 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                 onClick={() => switchMode('register')}
                 className={`rounded-xl py-2.5 px-3 text-sm sm:text-base font-bold transition ${
                   mode === 'register'
-                    ? 'bg-white text-emerald-900 shadow-sm'
-                    : 'text-emerald-800 hover:text-emerald-950'
+                    ? 'bg-white text-forest shadow-soft'
+                    : 'text-brand-700 hover:text-forest'
                 }`}
               >
                 {messages.auth.createAccountButton}
@@ -288,28 +301,22 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
             {authConfigured === false && (
               <div
                 role="status"
-                className="mb-5 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm font-semibold text-amber-950 flex items-start gap-2"
+                className="sr-status sr-status-warning mb-5"
               >
-                <AlertCircle className="h-5 w-5 shrink-0 mt-0.5 text-amber-700" />
+                <AlertCircle aria-hidden="true" className="h-5 w-5 shrink-0 mt-0.5" />
                 <span>{messages.auth.notConfiguredBanner}</span>
               </div>
             )}
 
             {error && (
-              <div
-                role="alert"
-                className="mb-4 rounded-xl border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-900 flex items-start gap-2"
-              >
-                <AlertCircle className="h-5 w-5 shrink-0 mt-0.5 text-red-700" />
+              <div role="alert" className="sr-status sr-status-error mb-4">
+                <AlertCircle aria-hidden="true" className="h-5 w-5 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
             {forgotNotice && (
-              <div
-                role="status"
-                className="mb-4 rounded-xl border border-sky-300 bg-sky-50 p-3 text-sm font-medium text-sky-950"
-              >
+              <div role="status" className="sr-status sr-status-info mb-4">
                 {forgotNotice}
               </div>
             )}
@@ -317,17 +324,14 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
             {mode === 'login' ? (
               <form onSubmit={(e) => void handleLoginSubmit(e)} className="space-y-4">
                 <div>
-                  <h2 className="text-2xl font-extrabold text-slate-900">
+                  <h2 className="text-title text-forest">
                     {messages.auth.welcomeTitle}
                   </h2>
-                  <p className="text-sm text-slate-600 mt-1">{messages.auth.welcomeSubtitle}</p>
+                  <p className="text-sm text-ink-soft mt-1">{messages.auth.welcomeSubtitle}</p>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="auth-identifier"
-                    className="block text-sm font-semibold text-slate-800 mb-1"
-                  >
+                  <label htmlFor="auth-identifier" className="field-label">
                     {messages.auth.identifierLabel}
                   </label>
                   <input
@@ -337,15 +341,12 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder={messages.auth.identifierPlaceholder}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                    className="field-input"
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="auth-login-password"
-                    className="block text-sm font-semibold text-slate-800 mb-1"
-                  >
+                  <label htmlFor="auth-login-password" className="field-label">
                     {messages.auth.passwordLabel}
                   </label>
                   <div className="relative flex items-center">
@@ -355,7 +356,7 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                       autoComplete="current-password"
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-12 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                      className="field-input pr-12"
                     />
                     <button
                       type="button"
@@ -363,24 +364,24 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                         showLoginPassword ? messages.auth.hidePassword : messages.auth.showPassword
                       }
                       onClick={() => setShowLoginPassword((s) => !s)}
-                      className="absolute right-1.5 inline-flex items-center justify-center rounded-lg px-2.5 text-slate-600 hover:text-emerald-800"
+                      className="absolute right-1.5 inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:text-brand-700 hover:bg-brand-50"
                     >
                       {showLoginPassword ? (
-                        <EyeOff className="h-5 w-5" />
+                        <EyeOff aria-hidden="true" className="h-5 w-5" />
                       ) : (
-                        <Eye className="h-5 w-5" />
+                        <Eye aria-hidden="true" className="h-5 w-5" />
                       )}
                     </button>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-800 cursor-pointer min-h-[48px]">
+                  <label className="inline-flex items-center gap-2 text-sm font-semibold text-ink cursor-pointer min-h-[48px]">
                     <input
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="h-5 w-5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-500"
+                      className="h-5 w-5 rounded border-brand-300 text-brand-600 focus:ring-brand-500"
                     />
                     <span>{messages.auth.rememberMe}</span>
                   </label>
@@ -388,25 +389,21 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleForgotPassword()}
-                    className="text-sm font-semibold text-emerald-800 underline hover:text-emerald-950 px-1"
+                    className="text-sm font-semibold text-brand-700 underline hover:text-forest px-1"
                   >
                     {messages.auth.forgotPassword}
                   </button>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-base font-bold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-60 focus:outline-none focus:ring-4 focus:ring-emerald-300"
-                >
+                <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full">
                   {loading ? (
                     <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
+                      <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
                       <span>{messages.auth.loggingIn}</span>
                     </>
                   ) : (
                     <>
-                      <LogIn className="h-5 w-5" />
+                      <LogIn aria-hidden="true" className="h-5 w-5" />
                       <span>{messages.auth.loginButton}</span>
                     </>
                   )}
@@ -415,17 +412,17 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                 <button
                   type="button"
                   onClick={onContinueAsGuest}
-                  className="w-full rounded-xl border-2 border-emerald-700 bg-white px-5 py-3 text-base font-bold text-emerald-800 hover:bg-emerald-50"
+                  className="btn btn-secondary btn-lg w-full"
                 >
                   {messages.auth.continueGuestButton}
                 </button>
 
-                <p className="text-center text-sm text-slate-700 pt-1">
+                <p className="text-center text-sm text-ink-soft pt-1">
                   {messages.auth.noAccountPrompt}{' '}
                   <button
                     type="button"
                     onClick={() => switchMode('register')}
-                    className="font-bold text-emerald-800 underline hover:text-emerald-950"
+                    className="font-bold text-brand-700 underline hover:text-forest"
                   >
                     {messages.auth.goToRegister}
                   </button>
@@ -434,18 +431,15 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
             ) : (
               <form onSubmit={(e) => void handleRegisterSubmit(e)} className="space-y-3.5">
                 <div>
-                  <h2 className="text-2xl font-extrabold text-slate-900">
+                  <h2 className="text-title text-forest">
                     {messages.auth.registerTitle}
                   </h2>
-                  <p className="text-sm text-slate-600 mt-1">{messages.auth.registerSubtitle}</p>
+                  <p className="text-sm text-ink-soft mt-1">{messages.auth.registerSubtitle}</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label
-                      htmlFor="reg-fullname"
-                      className="block text-sm font-semibold text-slate-800 mb-1"
-                    >
+                    <label htmlFor="reg-fullname" className="field-label">
                       {messages.auth.fullNameLabel}
                     </label>
                     <input
@@ -455,15 +449,12 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder={messages.auth.fullNamePlaceholder}
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                      className="field-input"
                     />
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="reg-mobile"
-                      className="block text-sm font-semibold text-slate-800 mb-1"
-                    >
+                    <label htmlFor="reg-mobile" className="field-label">
                       {messages.auth.mobileLabel}
                     </label>
                     <input
@@ -474,17 +465,14 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                       value={mobileNumber}
                       onChange={(e) => setMobileNumber(e.target.value)}
                       placeholder={messages.auth.mobilePlaceholder}
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                      className="field-input"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label
-                      htmlFor="reg-email"
-                      className="block text-sm font-semibold text-slate-800 mb-1"
-                    >
+                    <label htmlFor="reg-email" className="field-label">
                       {messages.auth.emailLabel}
                     </label>
                     <input
@@ -494,22 +482,19 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={messages.auth.emailPlaceholder}
-                      className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                      className="field-input"
                     />
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="reg-language"
-                      className="block text-sm font-semibold text-slate-800 mb-1"
-                    >
+                    <label htmlFor="reg-language" className="field-label">
                       {messages.auth.preferredLanguageLabel}
                     </label>
                     <select
                       id="reg-language"
                       value={preferredLanguage}
                       onChange={(e) => setPreferredLanguage(e.target.value as SupportedLanguage)}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                      className="field-input"
                     >
                       <option value="te">తెలుగు (Telugu)</option>
                       <option value="hi">हिन्दी (Hindi)</option>
@@ -520,10 +505,7 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label
-                      htmlFor="reg-password"
-                      className="block text-sm font-semibold text-slate-800 mb-1"
-                    >
+                    <label htmlFor="reg-password" className="field-label">
                       {messages.auth.passwordLabel}
                     </label>
                     <div className="relative flex items-center">
@@ -533,7 +515,7 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                         autoComplete="new-password"
                         value={regPassword}
                         onChange={(e) => setRegPassword(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-12 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                        className="field-input pr-12"
                       />
                       <button
                         type="button"
@@ -541,22 +523,19 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                           showRegPassword ? messages.auth.hidePassword : messages.auth.showPassword
                         }
                         onClick={() => setShowRegPassword((s) => !s)}
-                        className="absolute right-1.5 inline-flex items-center justify-center rounded-lg px-2.5 text-slate-600 hover:text-emerald-800"
+                        className="absolute right-1.5 inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:text-brand-700 hover:bg-brand-50"
                       >
                         {showRegPassword ? (
-                          <EyeOff className="h-5 w-5" />
+                          <EyeOff aria-hidden="true" className="h-5 w-5" />
                         ) : (
-                          <Eye className="h-5 w-5" />
+                          <Eye aria-hidden="true" className="h-5 w-5" />
                         )}
                       </button>
                     </div>
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="reg-confirm-password"
-                      className="block text-sm font-semibold text-slate-800 mb-1"
-                    >
+                    <label htmlFor="reg-confirm-password" className="field-label">
                       {messages.auth.confirmPasswordLabel}
                     </label>
                     <div className="relative flex items-center">
@@ -566,7 +545,7 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                         autoComplete="new-password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-12 text-base text-slate-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                        className="field-input pr-12"
                       />
                       <button
                         type="button"
@@ -576,50 +555,38 @@ export const AuthPortal: React.FC<AuthPortalProps> = ({
                             : messages.auth.showPassword
                         }
                         onClick={() => setShowConfirmPassword((s) => !s)}
-                        className="absolute right-1.5 inline-flex items-center justify-center rounded-lg px-2.5 text-slate-600 hover:text-emerald-800"
+                        className="absolute right-1.5 inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-soft hover:text-brand-700 hover:bg-brand-50"
                       >
                         {showConfirmPassword ? (
-                          <EyeOff className="h-5 w-5" />
+                          <EyeOff aria-hidden="true" className="h-5 w-5" />
                         ) : (
-                          <Eye className="h-5 w-5" />
+                          <Eye aria-hidden="true" className="h-5 w-5" />
                         )}
                       </button>
                     </div>
                   </div>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-base font-bold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-60 focus:outline-none focus:ring-4 focus:ring-emerald-300"
-                >
+                <button type="submit" disabled={loading} className="btn btn-primary btn-lg w-full">
                   {loading ? (
                     <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
+                      <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
                       <span>{messages.auth.creatingAccount}</span>
                     </>
                   ) : (
                     <>
-                      <UserPlus className="h-5 w-5" />
+                      <UserPlus aria-hidden="true" className="h-5 w-5" />
                       <span>{messages.auth.createAccountButton}</span>
                     </>
                   )}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={onContinueAsGuest}
-                  className="w-full rounded-xl border-2 border-emerald-700 bg-white px-5 py-3 text-base font-bold text-emerald-800 hover:bg-emerald-50"
-                >
-                  {messages.auth.continueGuestButton}
-                </button>
-
-                <p className="text-center text-sm text-slate-700 pt-1">
+                <p className="text-center text-sm text-ink-soft pt-1">
                   {messages.auth.haveAccountPrompt}{' '}
                   <button
                     type="button"
                     onClick={() => switchMode('login')}
-                    className="font-bold text-emerald-800 underline hover:text-emerald-950"
+                    className="font-bold text-brand-700 underline hover:text-forest"
                   >
                     {messages.auth.goToLogin}
                   </button>

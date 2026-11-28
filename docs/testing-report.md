@@ -1,4 +1,4 @@
-# MandiMitra AI — Testing Report
+# AGROVIA — Testing Report
 
 ## 1. Automated Verification Summary
 All automated checks run via `npm run typecheck`, `npm run build`, `npm run eval:parser`, and `npm test` (Vitest v3).

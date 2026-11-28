@@ -1,4 +1,4 @@
-# MandiMitra AI — Security & Privacy Checklist
+# AGROVIA — Security & Privacy Checklist
 
 ## 1. Secrets & API Key Isolation
 - [x] `DATA_GOV_IN_API_KEY`, `LLM_API_KEY`, and `MONGODB_URI` are read on the server only (`process.env`).

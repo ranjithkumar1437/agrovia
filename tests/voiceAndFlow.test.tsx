@@ -80,7 +80,8 @@ describe('Voice capability detection & fallbacks', () => {
 
     render(<App sttAdapter={sttTe} ttsAdapter={ttsAll} />);
 
-    // Default language is Telugu ('te'): Start Speaking -> populates confirmation card
+    // Switch to Telugu ('te'): Start Speaking -> populates confirmation card
+    fireEvent.click(screen.getByRole('button', { name: 'తెలుగు' }));
     fireEvent.click(screen.getByRole('button', { name: 'మాట్లాడండి' }));
     expect(sttTe.startedLangs).toEqual(['te']);
 
@@ -100,7 +101,7 @@ describe('Voice capability detection & fallbacks', () => {
     fireEvent.click(screen.getByRole('button', { name: 'నిర్ధారించి నికర మొత్తం లెక్కించు' }));
     await waitFor(() => {
       // Gross 46000 - 2% (920) - 100 = 44980.00
-      expect(screen.getByText('₹44980.00')).toBeInTheDocument();
+      expect(screen.getByTestId('net-payment-value')).toHaveTextContent('₹44980.00');
     });
 
     // Change speed and play TTS in Telugu

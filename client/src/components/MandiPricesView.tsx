@@ -114,17 +114,17 @@ export const MandiPricesView: React.FC<MandiPricesViewProps> = ({
 
   return (
     <section aria-labelledby="mandi-page-heading" className="space-y-5">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
+      <div className="card p-4 sm:p-6 space-y-4">
         <div>
-          <h2 id="mandi-page-heading" className="text-xl font-bold text-slate-900">
+          <h2 id="mandi-page-heading" className="text-xl font-bold text-forest">
             {messages.mandiPage.title}
           </h2>
-          <p className="text-sm text-slate-700 mt-1">{messages.mandiPage.subtitle}</p>
+          <p className="text-sm text-ink-soft mt-1">{messages.mandiPage.subtitle}</p>
         </div>
 
         <form onSubmit={(e) => void handleSearch(e)} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label htmlFor="mandi-crop" className="block text-sm font-semibold text-slate-800 mb-1">
+            <label htmlFor="mandi-crop" className="field-label">
               {messages.cropLabel}
             </label>
             <input
@@ -132,7 +132,7 @@ export const MandiPricesView: React.FC<MandiPricesViewProps> = ({
               list="mandi-crop-list"
               value={crop}
               onChange={(e) => setCrop(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-900"
+              className="field-input"
             />
             <datalist id="mandi-crop-list">
               {CROP_DICTIONARY.map((c) => (
@@ -142,7 +142,7 @@ export const MandiPricesView: React.FC<MandiPricesViewProps> = ({
           </div>
 
           <div>
-            <label htmlFor="mandi-state" className="block text-sm font-semibold text-slate-800 mb-1">
+            <label htmlFor="mandi-state" className="field-label">
               {messages.stateLabel}
             </label>
             <input
@@ -150,7 +150,7 @@ export const MandiPricesView: React.FC<MandiPricesViewProps> = ({
               list="mandi-state-list"
               value={state}
               onChange={(e) => setState(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-900"
+              className="field-input"
             />
             <datalist id="mandi-state-list">
               {STATE_ALIASES.map((s) => (
@@ -162,7 +162,7 @@ export const MandiPricesView: React.FC<MandiPricesViewProps> = ({
           <div>
             <label
               htmlFor="mandi-district"
-              className="block text-sm font-semibold text-slate-800 mb-1"
+              className="field-label"
             >
               {messages.districtLabel}
             </label>
@@ -171,7 +171,7 @@ export const MandiPricesView: React.FC<MandiPricesViewProps> = ({
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
               placeholder="Guntur, Warangal..."
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-900"
+              className="field-input"
             />
           </div>
 
@@ -179,51 +179,55 @@ export const MandiPricesView: React.FC<MandiPricesViewProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-base font-bold text-white hover:bg-emerald-800 disabled:opacity-60"
+              className="btn btn-primary w-full sm:w-auto"
             >
-              {loading ? <RefreshCw className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}
+              {loading ? (
+                <RefreshCw aria-hidden="true" className="h-5 w-5 animate-spin" />
+              ) : (
+                <Search aria-hidden="true" className="h-5 w-5" />
+              )}
               <span>{loading ? messages.mandiPage.loading : messages.mandiPage.searchButton}</span>
             </button>
           </div>
         </form>
 
         {error && (
-          <p role="alert" className="text-sm font-semibold text-red-700">
+          <p role="alert" className="sr-status sr-status-error">
             {error}
           </p>
         )}
       </div>
 
       {result && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
+        <div className="card p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-lg font-bold text-slate-900">
+            <div className="min-w-0">
+              <h3 className="text-lg font-bold text-forest break-words">
                 {result.crop} — {result.state}
                 {result.district ? ` (${result.district})` : ''}
               </h3>
-              <p className="text-sm text-slate-700">{result.message}</p>
+              <p className="text-sm text-ink-soft">{result.message}</p>
             </div>
             <DataStatusBadge status={result.status} />
           </div>
 
           {result.summary.averageModal && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-brand-50 border border-brand-200 p-3">
               <div>
-                <div className="text-xs font-semibold text-slate-600">Lowest Modal</div>
-                <div className="text-lg font-bold text-slate-900">
+                <div className="text-xs font-semibold text-ink-soft">Lowest Modal</div>
+                <div className="text-lg font-bold text-forest">
                   ₹{result.summary.lowestModal?.value ?? '--'}/qtl
                 </div>
               </div>
               <div>
-                <div className="text-xs font-semibold text-slate-600">Average Modal</div>
-                <div className="text-lg font-extrabold text-emerald-800">
+                <div className="text-xs font-semibold text-ink-soft">Average Modal</div>
+                <div className="text-lg font-extrabold text-brand-700">
                   ₹{result.summary.averageModal.value}/qtl
                 </div>
               </div>
               <div>
-                <div className="text-xs font-semibold text-slate-600">Highest Modal</div>
-                <div className="text-lg font-bold text-slate-900">
+                <div className="text-xs font-semibold text-ink-soft">Highest Modal</div>
+                <div className="text-lg font-bold text-forest">
                   ₹{result.summary.highestModal?.value ?? '--'}/qtl
                 </div>
               </div>
@@ -235,13 +239,13 @@ export const MandiPricesView: React.FC<MandiPricesViewProps> = ({
               {result.records.map((rec, idx) => (
                 <div
                   key={`${rec.mandi}-${idx}`}
-                  className="rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3"
+                  className="rounded-xl border border-glass-edge bg-white p-3 flex flex-wrap items-center justify-between gap-3"
                 >
-                  <div>
-                    <div className="font-bold text-slate-900">
+                  <div className="min-w-0">
+                    <div className="font-bold text-forest break-words">
                       {rec.mandi} ({rec.district})
                     </div>
-                    <div className="text-xs text-slate-600">
+                    <div className="text-xs text-ink-faint break-words">
                       {rec.commodity}
                       {rec.variety ? ` • ${rec.variety}` : ''} • Arrival:{' '}
                       {rec.modalPrice.reportingDate ?? 'Unknown'}
@@ -249,10 +253,10 @@ export const MandiPricesView: React.FC<MandiPricesViewProps> = ({
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="text-right text-sm">
-                      <div className="font-extrabold text-emerald-800">
+                      <div className="font-extrabold text-brand-700">
                         {messages.mandiPage.modalLabel}: ₹{rec.modalPrice.value}/qtl
                       </div>
-                      <div className="text-xs text-slate-600">
+                      <div className="text-xs text-ink-faint">
                         {messages.mandiPage.minLabel} ₹{rec.minPrice.value} –{' '}
                         {messages.mandiPage.maxLabel} ₹{rec.maxPrice.value}
                       </div>

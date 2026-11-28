@@ -1,8 +1,8 @@
-# MandiMitra AI
+# AGROVIA
 
 **"Every Farmer's Voice. Every Fair Price."**
 
-MandiMitra AI is an India-first, voice-first agricultural market companion designed for small and marginal farmers. It helps answer one practical question: **"Is this trader's offer fair, and what will I actually receive?"**
+AGROVIA is an India-first, voice-first agricultural market companion designed for small and marginal farmers. It helps answer one practical question: **"Is this trader's offer fair, and what will I actually receive?"**
 
 ## Key Principles
 - **Zero fabricated prices**: Every external price or MSP figure carries a strict freshness/provenance status (`LIVE`, `CACHED`, `STALE`, `SAMPLE`, `UNAVAILABLE`). Missing data shows `UNAVAILABLE`, never a guessed number.

@@ -171,15 +171,15 @@ describe('Stage 4 7-section Dashboard & Accessibility', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
     fireEvent.click(screen.getByRole('button', { name: 'Delete My Data' }));
 
-    // Re-check History after deletion (language reset to default 'te')
+    // Re-check History after deletion (language reset to default 'en')
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'చరిత్ర' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'History' })).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByRole('button', { name: 'చరిత్ర' }));
-    expect(screen.getByText('ఇంకా ఏ లెక్కలూ సేవ్ కాలేదు.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'History' }));
+    expect(screen.getByText('No confirmed calculations saved yet.')).toBeInTheDocument();
 
     // 7. Voice tab
-    fireEvent.click(screen.getByRole('button', { name: 'వాయిస్' }));
-    expect(screen.getByRole('button', { name: 'వాయిస్' })).toHaveAttribute('aria-current', 'page');
+    fireEvent.click(screen.getByRole('button', { name: 'Voice' }));
+    expect(screen.getByRole('button', { name: 'Voice' })).toHaveAttribute('aria-current', 'page');
   });
 });

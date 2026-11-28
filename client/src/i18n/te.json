@@ -1,5 +1,5 @@
 {
-  "appTitle": "MandiMitra AI",
+  "appTitle": "AGROVIA",
   "tagline": "ప్రతి రైతు గొంతు. ప్రతి న్యాయమైన ధర.",
   "guestBadge": "అతిథి మోడ్ • లాగిన్ అవసరం లేదు",
   "offlineBanner": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. వాయిస్ పార్సింగ్ మరియు లెక్కలు ఫోన్‌లోనే పనిచేస్తాయి.",
@@ -109,7 +109,15 @@
     "privacyTitle": "గోప్యత & డేటా నియంత్రణ",
     "privacyBody": "లాగిన్ లేకుండా అతిథి మోడ్ పనిచేస్తుంది. వాయిస్ ఆడియో ఎప్పుడూ లాగ్ లేదా సేవ్ చేయబడదు.",
     "deleteAllButton": "నా డేటా అంతా తొలగించు",
-    "deletedSuccess": "ఈ ఫోన్‌లో సేవ్ చేసిన చరిత్ర మరియు సెట్టింగ్స్ అన్నీ తొలగించబడ్డాయి."
+    "deletedSuccess": "ఈ ఫోన్‌లో సేవ్ చేసిన చరిత్ర మరియు సెట్టింగ్స్ అన్నీ తొలగించబడ్డాయి.",
+    "themeLabel": "థీమ్",
+    "themeLight": "లైట్",
+    "themeDark": "డార్క్",
+    "textSizeLabel": "టెక్స్ట్ పరిమాణం",
+    "textSizeNormal": "సాధారణ",
+    "textSizeLarge": "పెద్ద",
+    "textSizeXLarge": "చాలా పెద్ద",
+    "voiceSpeedLabel": "డిఫాల్ట్ వాయిస్ వేగం"
   },
   "units": {
     "kg": "కిలోలు (kg)",
@@ -139,7 +147,7 @@
     "backToApp": "యాప్‌కు తిరిగి వెళ్ళండి",
     "welcomeTitle": "స్వాగతం, రైతు సోదరా",
     "welcomeSubtitle": "మీ లెక్కలను సేవ్ చేయడానికి సైన్ ఇన్ చేయండి, లేదా లాగిన్ లేకుండా అతిథిగా కొనసాగండి.",
-    "registerTitle": "కొత్త MandiMitra ఖాతా తెరవండి",
+    "registerTitle": "కొత్త AGROVIA ఖాతా తెరవండి",
     "registerSubtitle": "మీ ఇష్టమైన భాష మరియు లెక్కల చరిత్రను భద్రపరచుకోండి.",
     "identifierLabel": "ఇమెయిల్ లేదా మొబైల్ నంబర్",
     "identifierPlaceholder": "ఉదా: 9876543210 లేదా raju@example.com",
@@ -162,7 +170,7 @@
     "createAccountButton": "ఖాతా సృష్టించండి",
     "creatingAccount": "ఖాతా తయారవుతోంది...",
     "continueGuestButton": "అతిథిగా కొనసాగండి (Guest)",
-    "noAccountPrompt": "MandiMitra AI లో కొత్తవారా?",
+    "noAccountPrompt": "AGROVIA లో కొత్తవారా?",
     "goToRegister": "కొత్త ఖాతా తెరవండి",
     "haveAccountPrompt": "ఇప్పటికే ఖాతా ఉందా?",
     "goToLogin": "ఇక్కడ లాగిన్ చేయండి",
@@ -170,5 +178,7 @@
     "heroPoint1": "తెలుగు, హిందీ & ఇంగ్లీష్‌లో వాయిస్ ద్వారా ధర తనిఖీ",
     "heroPoint2": "ఖచ్చితమైన నికర చెల్లింపు మరియు కోతల వివరాలు",
     "heroPoint3": "ధృవీకరించిన మండీ మరియు ప్రభుత్వ MSP సూచనలు"
-  }
+  },
+  "disclaimer": "AGROVIA ఒక మార్గదర్శి మాత్రమే, ఆర్థిక సలహా కాదు. ఏ లావాదేవీకి ముందు కూడా ఎల్లప్పుడూ ధృవీకరించండి.",
+  "quickVoiceLabel": "త్వరిత వాయిస్"
 }

@@ -11,9 +11,12 @@ import {
   SupportedLanguageSchema,
 } from '@mandimitra/shared';
 import { ConfirmAndEvaluateInputSchema, MandiMitraAgent } from './agent/orchestrator.js';
-import { AuthModuleOptions, createAuthRouter } from './auth/authRoutes.js';
+import { AuthModuleOptions, createAuthRouter, AuthenticatedRequest } from './auth/authRoutes.js';
 import { AgmarknetMandiPriceProvider } from './providers/agmarknetProvider.js';
 import { JsonMspProvider } from './providers/mspProvider.js';
+import { SupabaseMspProvider } from './providers/supabaseMspProvider.js';
+import { isSupabaseConfigured } from './db/supabaseClient.js';
+import { saveTransaction } from './db/repository.js';
 import {
   CloudVoiceProvider,
   UnconfiguredCloudVoiceProvider,
@@ -29,7 +32,10 @@ export interface CreateAppOptions {
 
 export function createApp(options: CreateAppOptions = {}) {
   const app = express();
-  const mspProvider = options.mspProvider ?? new JsonMspProvider();
+  // Auto-select Supabase MSP provider when configured; fall back to JSON file.
+  const mspProvider =
+    options.mspProvider ??
+    (isSupabaseConfigured() ? new SupabaseMspProvider() : new JsonMspProvider());
   const mandiProvider = new AgmarknetMandiPriceProvider();
   const agent =
     options.agent ??
@@ -38,7 +44,7 @@ export function createApp(options: CreateAppOptions = {}) {
       mspProvider,
     });
   const cloudVoice = options.cloudVoiceProvider ?? UnconfiguredCloudVoiceProvider;
-  const { router: authRouter } = createAuthRouter(options.auth);
+  const { router: authRouter, requireAuth } = createAuthRouter(options.auth);
 
   app.use(helmet());
   app.use(
@@ -190,6 +196,47 @@ export function createApp(options: CreateAppOptions = {}) {
       const input = ConfirmAndEvaluateInputSchema.parse(req.body);
       const result = await agent.confirmAndEvaluate(input);
       res.json(result);
+
+      // Auto-persist to Supabase in the background (non-blocking, best-effort).
+      // Does not hold up the HTTP response.
+      if (isSupabaseConfigured()) {
+        const calc = result.calculation;
+        const authReq = req as AuthenticatedRequest;
+        const userId = authReq.authUser?.id ?? null;
+
+        saveTransaction({
+          userId,
+          crop: calc.crop ?? input.transaction.crop,
+          quantity: calc.inputQuantity,
+          quantityUnit: calc.inputUnit,
+          kgPerLocalUnit: input.transaction.kgPerLocalUnit != null ? Number(input.transaction.kgPerLocalUnit) : null,
+          offerPrice: Number(input.transaction.offerPrice) || 0,
+          priceUnit: input.transaction.priceUnit ?? 'per_quintal',
+          totalKg: calc.totalKg,
+          totalQuintals: calc.totalQuintals,
+          effectivePricePerKg: calc.effectivePricePerKg,
+          effectivePricePerQuintal: calc.effectivePricePerQuintal,
+          grossAmountPaise: Math.round(calc.grossAmount * 100),
+          grossAmountFormatted: calc.grossAmountFormatted,
+          totalDeductionsPaise: parseInt(calc.totalDeductionsPaise, 10),
+          netPaymentPaise: parseInt(calc.netPaymentPaise, 10),
+          netPaymentFormatted: calc.netPaymentFormatted,
+          effectiveNetPricePerQuintal: calc.effectiveNetPricePerQuintal,
+          hasSampleDeductions: calc.hasSampleDeductions,
+          state: input.state ?? null,
+          district: input.district ?? null,
+          language: input.language ?? 'en',
+          deductions: calc.deductions,
+          mandiComparison: result.mandiPrices ?? null,
+          mspComparison: result.msp ?? null,
+          analysisSnapshot: result.analysis ?? null,
+          explanationSummary: result.explanation?.plainLanguageSummary ?? undefined,
+          explanationBullets: result.explanation?.bulletPoints ?? undefined,
+          warnings: calc.warnings,
+        }).catch((err) => {
+          console.error('[evaluate] Background saveTransaction failed (non-fatal):', err);
+        });
+      }
     } catch (err) {
       next(err);
     }

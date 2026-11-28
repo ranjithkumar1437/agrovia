@@ -27,7 +27,7 @@ describe('Stage 5 Offline, IndexedDB Cache, History, Demo Mode & PWA', () => {
       display: string;
       icons: unknown[];
     };
-    expect(manifest.name).toBe('MandiMitra AI');
+    expect(manifest.name).toBe('AGROVIA');
     expect(manifest.display).toBe('standalone');
     expect(manifest.icons.length).toBeGreaterThan(0);
   });

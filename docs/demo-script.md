@@ -1,4 +1,4 @@
-# MandiMitra AI — 3-Minute Live Demo Script
+# AGROVIA — 3-Minute Live Demo Script
 
 **Tagline:** *"Every Farmer's Voice. Every Fair Price."*
 
@@ -6,7 +6,7 @@
 
 ## 0:00 – 0:25 | Problem & Core Promise
 - **Show:** Home screen (`English` / `తెలుగు` / `हिन्दी` header switcher, Guest Mode badge).
-- **Say:** "When a trader offers a farmer ₹2,300 or quotes per bag, small farmers rarely know what they will actually take home after deductions, or how it compares to nearby mandis and MSP. MandiMitra AI answers one question honestly, in the farmer's own language, without guessing numbers."
+- **Say:** "When a trader offers a farmer ₹2,300 or quotes per bag, small farmers rarely know what they will actually take home after deductions, or how it compares to nearby mandis and MSP. AGROVIA answers one question honestly, in the farmer's own language, without guessing numbers."
 
 ## 0:25 – 1:10 | Voice-First Capture & Ambiguity Handling (Telugu / Mixed)
 - **Action:** Switch to **తెలుగు**, tap **మాట్లాడండి (Start Speaking)** (or click sample prompt / type):
