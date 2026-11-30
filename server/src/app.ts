@@ -33,6 +33,7 @@ export interface CreateAppOptions {
 
 export function createApp(options: CreateAppOptions = {}) {
   const app = express();
+  app.set('trust proxy', 1);
   // Auto-select Supabase MSP provider when configured; fall back to JSON file.
   const mspProvider =
     options.mspProvider ??
