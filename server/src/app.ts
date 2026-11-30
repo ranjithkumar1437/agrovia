@@ -21,6 +21,7 @@ import {
   CloudVoiceProvider,
   UnconfiguredCloudVoiceProvider,
 } from './voice/cloudVoiceAdapter.js';
+import { GroqLLMProvider, DeterministicLLMProvider } from './llm/provider.js';
 
 export interface CreateAppOptions {
   agent?: MandiMitraAgent;
@@ -37,11 +38,17 @@ export function createApp(options: CreateAppOptions = {}) {
     options.mspProvider ??
     (isSupabaseConfigured() ? new SupabaseMspProvider() : new JsonMspProvider());
   const mandiProvider = new AgmarknetMandiPriceProvider();
+
+  // Select LLM provider: Groq if API key available, otherwise deterministic
+  const effectiveLlmProvider = process.env.GROQ_API_KEY
+    ? new GroqLLMProvider()
+    : new DeterministicLLMProvider();
   const agent =
     options.agent ??
     new MandiMitraAgent({
       mandiProvider,
       mspProvider,
+      llmProvider: effectiveLlmProvider,
     });
   const cloudVoice = options.cloudVoiceProvider ?? UnconfiguredCloudVoiceProvider;
   const { router: authRouter, requireAuth } = createAuthRouter(options.auth);

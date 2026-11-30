@@ -11,3 +11,14 @@ shared/src/**/*.js
 shared/src/**/*.js.map
 shared/src/**/*.d.ts
 shared/src/**/*.d.ts.map
+all_tests.txt
+baseline_final.txt
+baseline_tests.txt
+build.txt
+errors.txt
+final_tests.txt
+test-output.txt
+test-output3.txt
+verify1.txt
+voiceflow_only.txt
+voiceflow_tests.txt

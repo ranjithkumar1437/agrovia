@@ -16,6 +16,78 @@ export interface LLMProvider {
   }): Promise<ExplainResultOutput>;
 }
 
+/**
+ * Groq-based LLM provider for real-time AI chat responses.
+ * Uses the GROQ_API_KEY environment variable.
+ */
+export class GroqLLMProvider implements LLMProvider {
+  public readonly name = 'groq';
+  private readonly apiKey: string;
+
+  constructor() {
+    const key = process.env.GROQ_API_KEY;
+    if (!key) {
+      throw new Error('GROQ_API_KEY environment variable is required for GroqLLMProvider');
+    }
+    this.apiKey = key;
+  }
+
+  async explainResult(params: {
+    calculation: CalculateTransactionOutput;
+    analysis: AnalyzeOfferOutput;
+    language: SupportedLanguage;
+  }): Promise<ExplainResultOutput> {
+    const { calculation: calc, analysis, language } = params;
+    const safeCrop = wrapUntrustedForPrompt('crop', calc.crop).includes('\n')
+      ? calc.crop.replace(/[\r\n]/g, ' ').trim()
+      : calc.crop;
+
+    const systemPrompt = `You are MandiMitra, an agricultural assistant helping farmers with mandi prices, MSP information, and crop calculations. Provide helpful, accurate information in ${language === 'te' ? 'Telugu' : language === 'hi' ? 'Hindi' : 'English'}. Use the provided calculation and analysis data to ground your responses. Never invent numbers - only use values from the tool outputs.`;
+
+    const userPrompt = `${language === 'te'
+      ? 'తెలుగులో reply: '
+      : language === 'hi'
+        ? 'हिंदी में reply: '
+        : 'English reply: '}Farmer said: "{calc.crop}" transaction calculation. Gross: ₹${calc.grossAmountFormatted} for ${calc.totalQuintals} quintals. Deductions: ₹${calc.totalDeductionsFormatted}. Net: ₹${calc.netPaymentFormatted} (₹${calc.effectiveNetPricePerQuintal} per quintal). Mandi modal: ₹${analysis.mandiComparison.referenceModalPerQuintal || 'unavailable'} (${analysis.mandiComparison.status}). MSP: ₹${analysis.mspComparison.mspPerQuintal || 'unavailable'} (${analysis.mspComparison.status}). Explain this in plain language for a farmer, keeping it concise and helpful.`;
+
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${this.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'llama-3.1-8b-instant',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+        temperature: 0.7,
+        max_tokens: 500,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Groq API error: ${response.status} - ${errorText}`);
+    }
+
+    const data = await response.json();
+    const content = data.choices[0]?.message?.content || 'I am unable to respond at this time.';
+
+    const allowedNumbers = collectAllowedNumbers(calc, analysis);
+    assertNoInventedNumbers(content, allowedNumbers);
+
+    return ExplainResultOutputSchema.parse({
+      language,
+      plainLanguageSummary: content,
+      bulletPoints: [], // Groq doesn't use bullet format by default
+      referencedNumbersOnly: false,
+      disclaimer: 'MSP is a government reference/procurement price, not a guaranteed local selling price.',
+    });
+  }
+}
+
 const MSP_DISCLAIMER: Record<SupportedLanguage, string> = {
   en: 'MSP is a government reference/procurement price, not a guaranteed local selling price. The final decision is yours.',
   te: 'MSP అనేది ప్రభుత్వ సూచన/కొనుగోలు ధర మాత్రమే, స్థానిక మార్కెట్‌లో ఖచ్చితంగా వచ్చే ధర కాదు. తుది నిర్ణయం మీదే.',
