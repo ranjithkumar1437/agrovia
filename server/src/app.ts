@@ -93,7 +93,64 @@ export function createApp(options: CreateAppOptions = {}) {
   });
 
   app.use('/api', authRouter);
+    // Temporary Agmarknet connectivity diagnostic
+  app.get('/api/diagnostics/agmarknet', async (_req: Request, res: Response) => {
+    const apiKey = process.env.DATA_GOV_IN_API_KEY?.trim();
 
+    if (!apiKey) {
+      res.status(503).json({
+        ok: false,
+        error: 'DATA_GOV_IN_API_KEY is missing',
+      });
+      return;
+    }
+
+    try {
+      const url = new URL(
+        'https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070'
+      );
+
+      url.searchParams.set('api-key', apiKey);
+      url.searchParams.set('format', 'json');
+      url.searchParams.set('limit', '1');
+
+      const response = await fetch(url.toString(), {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(15000),
+      });
+
+      res.status(200).json({
+        ok: response.ok,
+        upstreamStatus: response.status,
+        message: response.ok
+          ? 'Agmarknet connection successful'
+          : 'Agmarknet returned an HTTP error',
+      });
+    } catch (err) {
+      const cause =
+        err instanceof Error && 'cause' in err
+          ? (err as Error & { cause?: unknown }).cause
+          : undefined;
+
+      console.error('[Agmarknet diagnostic]', {
+        message: err instanceof Error ? err.message : String(err),
+        cause:
+          cause instanceof Error
+            ? { name: cause.name, message: cause.message }
+            : cause,
+      });
+
+      res.status(503).json({
+        ok: false,
+        error: 'Agmarknet connection failed',
+        cause:
+          cause instanceof Error
+            ? { name: cause.name, message: cause.message }
+            : undefined,
+      });
+    }
+  });
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({
       ok: true,
