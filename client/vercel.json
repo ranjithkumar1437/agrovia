@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://agrovia-yqob.onrender.com/api/:path*"
+    }
+  ]
+}
