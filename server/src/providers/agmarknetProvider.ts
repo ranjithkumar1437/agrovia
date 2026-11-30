@@ -283,6 +283,20 @@ export class AgmarknetMandiPriceProvider implements MandiPriceProvider {
         signal: AbortSignal.timeout(this.timeoutMs),
       });
     } catch (err) {
+      const cause =
+        err instanceof Error && 'cause' in err
+          ? (err as Error & { cause?: unknown }).cause
+          : undefined;
+
+      console.error('[Agmarknet] Network failure:', {
+        name: err instanceof Error ? err.name : 'Unknown',
+        message: err instanceof Error ? err.message : String(err),
+        cause:
+          cause instanceof Error
+            ? { name: cause.name, message: cause.message }
+            : cause,
+      });
+
       return {
         ok: false,
         code: 'NETWORK_ERROR',
